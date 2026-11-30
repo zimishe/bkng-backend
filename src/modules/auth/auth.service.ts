@@ -3,7 +3,7 @@ import {
   UserAlreadyExistsError,
   UserNotFoundError,
 } from "../users/users.errors";
-import { ICreateUserPayload, ILoginPayload } from "./types";
+import { ICreateUserPayload, ILoginPayload } from "./auth.types";
 import { InvalidCredentialsError } from "./auth.errors";
 import { generateJWT } from "../../common/utils/auth";
 import {
