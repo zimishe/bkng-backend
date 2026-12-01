@@ -9,7 +9,7 @@ import authMiddleware from "./src/common/middlewares/auth-middleware";
 export const app: Express = express();
 
 const corsOptions = {
-  origin: process.env.FRONTEND_DEV_URL || "http://localhost:4000",
+  origin: process.env.FRONTEND_URL || "http://localhost:4000",
   credentials: true,
 };
 
