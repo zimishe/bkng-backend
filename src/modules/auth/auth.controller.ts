@@ -14,10 +14,13 @@ export const login = async (req: Request, res: Response) => {
 
   const token = await authService.login({ email, password });
 
+  const isProduction = process.env.NODE_ENV === "production";
+
   res.cookie("jwt", token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    secure: isProduction,
+    // Frontend and API are on different sites in production, which requires SameSite=None (and Secure)
+    sameSite: isProduction ? "none" : "strict",
     maxAge: 1000 * 60 * 60, // 1 hour in milliseconds
     path: "/",
   });
