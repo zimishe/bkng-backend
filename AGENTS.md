@@ -14,11 +14,14 @@ Back-end for a simple booking site (listings, users, auth). Owner is a front-end
 - **Dev**: local Postgres, no TLS (see `.env.example`).
 - **Prod**: Supabase Postgres (pooler URL + `DB_CA_CERT`, TLS with cert verification required when `NODE_ENV=production`). API is deployed on Render: https://bkng-backend.onrender.com
 - DB connection is configured in `src/common/services/sequelize.ts` (single shared `sequelize` instance, `DATABASE_URL` env). Never point dev at the Supabase DB.
-- No test suite, linter, or migrations are set up. Models use UUIDv7 primary keys via the DB `uuidv7()` default (needs Postgres 18+ / Supabase equivalent).
+- No test suite or linter is set up. Models use UUIDv7 primary keys via the DB `uuidv7()` default (built in on Postgres 18+; the baseline migration creates a fallback function where it's missing, e.g. Supabase).
+- **Migrations** (`umzug` + Sequelize, runner in `migrate.ts`, files in `migrations/`) are the source of truth for the DB schema. Models only describe tables to the app and never create/alter them (no `sequelize.sync()`). Any schema change = a new migration + matching model update.
 
 ## Structure
 
 ```
+migrate.ts          # migration CLI (umzug); applied migrations are tracked in the "SequelizeMeta" table
+migrations/         # ordered schema migrations (`up`/`down` exports, raw SQL via queryInterface)
 index.ts            # entry: loads dotenv, connects DB, starts server, graceful SIGTERM
 app.ts              # Express app: middleware, route mounting (public vs protected), error handler
 src/
@@ -41,4 +44,5 @@ Layering: `routes → controller → service → model`. Add new features as a n
 - **Errors**: throw subclasses of `AppError` (`statusCode` + message) from services/controllers; the central `errorHandler` turns them into `{ message }` JSON, anything else becomes a 500. Don't hand-roll error responses in controllers where an `AppError` fits.
 - Controllers are exported as functions and imported with `import * as xController`.
 - Double quotes, semicolons, Prettier-style formatting.
+- **Migration commands**: `npm run migrate` (apply pending), `npm run migrate:status` (list pending), `npm run migrate:down` (revert last), `npm run migrate:create -- <name>.ts` (new file; name must end in `.ts`). Never edit a migration that has been applied anywhere; add a new one. Run `npm run migrate` against prod as an explicit deploy step (with prod `DATABASE_URL`), not at app startup.
 - Config comes from env vars (`.env`, documented in `.env.example`); never commit secrets.
