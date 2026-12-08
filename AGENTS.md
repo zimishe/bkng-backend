@@ -2,6 +2,8 @@
 
 Back-end for a simple booking site (listings, users, auth). Owner is a front-end dev learning full-stack, so prefer clear, conventional code over clever abstractions. Front-end (simple Next.js app, mainly for testing the API) lives in a sibling repo: `../bkng-frontend`.
 
+Human-facing docs (setup, env vars, npm scripts, migration how-to for dev/prod) are in `README.md`; keep it in sync when changing scripts, structure or env vars.
+
 ## Stack
 
 - Node.js + **Express 5**, **TypeScript** (run directly with `tsx`, no build step; `npm start` = `tsx watch index.ts`)
@@ -44,5 +46,5 @@ Layering: `routes → controller → service → model`. Add new features as a n
 - **Errors**: throw subclasses of `AppError` (`statusCode` + message) from services/controllers; the central `errorHandler` turns them into `{ message }` JSON, anything else becomes a 500. Don't hand-roll error responses in controllers where an `AppError` fits.
 - Controllers are exported as functions and imported with `import * as xController`.
 - Double quotes, semicolons, Prettier-style formatting.
-- **Migration commands**: `npm run migrate` (apply pending), `npm run migrate:status` (list pending), `npm run migrate:down` (revert last), `npm run migrate:create -- <name>.ts` (new file; name must end in `.ts`). Never edit a migration that has been applied anywhere; add a new one. Run `npm run migrate` against prod as an explicit deploy step (with prod `DATABASE_URL`), not at app startup.
+- **Migrations**: create with `npm run migrate:create -- <name>.ts` (name must end in `.ts`). Never edit a migration that has been applied anywhere; add a new one. Run against prod as an explicit deploy step, not at app startup. Full commands and the dev/prod run instructions are in `README.md`.
 - Config comes from env vars (`.env`, documented in `.env.example`); never commit secrets.
