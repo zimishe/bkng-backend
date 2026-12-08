@@ -1,21 +1,18 @@
 import { Request, Response } from "express";
 import * as bookingsService from "./bookings.service";
 import { ICreateBookingRequestPayload } from "./bookings.types";
+import { getUserId } from "../../common/utils/auth";
 
 export const createBooking = async (
   req: Request<{}, {}, ICreateBookingRequestPayload>,
   res: Response,
 ) => {
-  if (!req.user) {
-    return res.status(401).json({ message: "Unauthorized" });
-  }
+  const { listingId, checkIn, checkOut, guestsCount } = req.body;
 
-  // possibly move passing status and guestId to the service layer
-  await bookingsService.createBookingData({
-    ...req.body,
-    status: "pending",
-    guestId: req.user?.getDataValue("id"),
-  });
+  await bookingsService.createBookingData(
+    { listingId, checkIn, checkOut, guestsCount },
+    getUserId(req),
+  );
 
   res.status(201).json({ message: "Booking created successfully!" });
 };

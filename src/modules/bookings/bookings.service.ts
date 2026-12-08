@@ -6,9 +6,13 @@ import { BookingModel } from "./bookings.model";
 import {
   IBookingAttributes,
   ICreateBookingDataPayload,
+  ICreateBookingRequestPayload,
 } from "./bookings.types";
 
-export const createBookingData = async (data: ICreateBookingDataPayload) => {
+export const createBookingData = async (
+  data: ICreateBookingRequestPayload,
+  guestId: string,
+) => {
   let result: Model<IBookingAttributes, ICreateBookingDataPayload>;
 
   try {
@@ -22,11 +26,15 @@ export const createBookingData = async (data: ICreateBookingDataPayload) => {
         throw new BookingFailedError();
       }
 
-      const booking = await BookingModel.create(data, { transaction: t });
+      const booking = await BookingModel.create(
+        { ...data, guestId, status: "pending" },
+        { transaction: t },
+      );
 
-      // a bit artificial, but increasing the listing price after each booking, just for the sake of transaction demonstration
+      // a bit artificial, but increasing the listing price after each booking, just for the sake of transaction demonstration.
+      // Done atomically in SQL: `increment` only adds a fixed amount, so a literal is needed for a percentage.
       await ListingModel.update(
-        { price: Math.floor(listing.getDataValue("price") * 1.1) },
+        { price: sequelize.literal("floor(price * 1.1)") },
         { where: { id: data.listingId }, transaction: t },
       );
 

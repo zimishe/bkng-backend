@@ -35,11 +35,11 @@ export const BookingModel = sequelize.define<
       allowNull: false,
     },
     checkIn: {
-      type: DataTypes.DATE,
+      type: DataTypes.DATEONLY,
       allowNull: false,
     },
     checkOut: {
-      type: DataTypes.DATE,
+      type: DataTypes.DATEONLY,
       allowNull: false,
     },
 
