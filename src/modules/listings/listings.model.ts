@@ -37,6 +37,10 @@ export const ListingModel = sequelize.define<
       type: DataTypes.NUMBER,
       allowNull: false,
     },
+    maxCapacity: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
     currency: {
       type: DataTypes.CHAR(3),
       allowNull: false,
