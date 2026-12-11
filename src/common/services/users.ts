@@ -1,5 +1,9 @@
 import { Model } from "sequelize";
 import { IUserAttributes, UserModel } from "../models/users";
+import { cacheGet, cacheSet } from "./redis";
+
+const USER_CACHE_TTL_SECONDS = 300; // 5 minutes
+const userKey = (userId: string) => `user:${userId}`;
 
 export const createUserData = async (data: {
   firstName: string;
@@ -25,9 +29,21 @@ export const findUserDataByEmail = async (
 export const findUserDataById = async (
   userId: string,
 ): Promise<Model<IUserAttributes> | null> => {
+  const cached = await cacheGet(userKey(userId));
+
+  if (cached) {
+    // Rebuild a model instance from the cached JSON, so callers can still use getDataValue()
+    return UserModel.build(cached, { isNewRecord: false });
+  }
+
   const existingUser = await UserModel.findOne({
     where: { id: userId },
+    attributes: { exclude: ["passwordHash"] },
   });
+
+  if (existingUser) {
+    await cacheSet(userKey(userId), existingUser, USER_CACHE_TTL_SECONDS);
+  }
 
   return existingUser;
 };

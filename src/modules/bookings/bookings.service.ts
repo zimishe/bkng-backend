@@ -1,6 +1,7 @@
 import { Model } from "sequelize";
 import { sequelize } from "../../common/services/sequelize";
 import { ListingModel } from "../listings/listings.model";
+import { clearListingsCache } from "../listings/listings.service";
 import { BookingFailedError } from "./bookings.errors";
 import { BookingModel } from "./bookings.model";
 import {
@@ -40,6 +41,9 @@ export const createBookingData = async (
 
       return booking;
     });
+
+    // The listing price changed, so cached listing data is outdated
+    await clearListingsCache(data.listingId);
   } catch (error) {
     throw new BookingFailedError();
   }

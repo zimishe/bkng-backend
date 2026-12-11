@@ -2,9 +2,13 @@ import "dotenv/config";
 import { Server } from "http";
 import { app } from "./app";
 import { sequelize } from "./src/common/services/sequelize";
+import { redis } from "./src/common/services/redis";
 
 const port = process.env.PORT || 3000;
 let server: Server;
+
+// Not awaited: the app must start even if Redis is down (it keeps retrying in the background)
+redis.connect().catch((err) => console.error("Unable to connect to Redis:", err));
 
 sequelize
   .authenticate()
@@ -21,7 +25,8 @@ sequelize
 
 process.on("SIGTERM", () => {
   server.close(async () => {
-    sequelize.close();
+    await sequelize.close();
+    redis.destroy();
     process.exit(0);
   });
 });

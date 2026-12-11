@@ -12,11 +12,12 @@ Back-end for a simple booking site (listings, users, auth). A small Next.js fron
 - **PostgreSQL** + **Sequelize 6** (`pg`, `pg-hstore`)
 - **Migrations**: `umzug` + Sequelize
 - **Auth**: JWT (1 hour expiry) in a `jwt` cookie, passwords hashed with `bcrypt`
+- **Cache**: Redis (`redis` package) for listings reads and the auth user lookup
 - **CORS**: restricted to `FRONTEND_URL`, credentials enabled
 
 ## Getting started (local development)
 
-You need Node.js and a local **PostgreSQL 18+** (it has the built-in `uuidv7()` function used for primary keys).
+You need Node.js, a running local Redis (`brew services start redis`) and a local **PostgreSQL 18+** (it has the built-in `uuidv7()` function used for primary keys).
 
 1. Install dependencies:
    ```sh
@@ -45,6 +46,7 @@ Documented in [.env.example](./.env.example). Real `.env` files are git-ignored.
 | `FRONTEND_URL`  | Allowed CORS origin                                                      |
 | `JWT_SECRET`    | Secret used to sign JWTs                                                 |
 | `DATABASE_URL`  | Postgres connection string                                               |
+| `REDIS_URL`     | Redis connection string (default `redis://localhost:6379`)               |
 | `NODE_ENV`      | Set to `production` in prod; makes `DB_CA_CERT` mandatory               |
 | `DB_CA_CERT`    | CA certificate for verified TLS to the DB (required in production)       |
 
